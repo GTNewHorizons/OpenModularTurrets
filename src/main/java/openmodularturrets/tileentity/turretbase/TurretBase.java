@@ -450,7 +450,7 @@ public abstract class TurretBase extends TileEntityContainer implements IEnergyH
 
     @Override
     public boolean isUseableByPlayer(EntityPlayer player) {
-        return worldObj.getTileEntity(xCoord, yCoord, zCoord) == this
+        return player.worldObj == worldObj && worldObj.getTileEntity(xCoord, yCoord, zCoord) == this
                 && player.getDistanceSq(xCoord + 0.5, yCoord + 0.5, zCoord + 0.5) < 64;
     }
 

@@ -424,57 +424,36 @@ public class ConfigureGui extends GuiContainer {
     }
 
     private void sendChangeToServerMobs(boolean setTo) {
-        MessageToggleAttackMobs message = new MessageToggleAttackMobs(base.xCoord, base.yCoord, base.zCoord, setTo);
+        MessageToggleAttackMobs message = new MessageToggleAttackMobs(setTo);
         NetworkingHandler.INSTANCE.sendToServer(message);
     }
 
     private void sendChangeToServerNeutrals(boolean setTo) {
-        MessageToggleAttackNeutralMobs message = new MessageToggleAttackNeutralMobs(
-                base.xCoord,
-                base.yCoord,
-                base.zCoord,
-                setTo);
+        MessageToggleAttackNeutralMobs message = new MessageToggleAttackNeutralMobs(setTo);
         NetworkingHandler.INSTANCE.sendToServer(message);
     }
 
     private void sendChangeToServerPlayers(boolean setTo) {
-        MessageToggleAttackPlayers message = new MessageToggleAttackPlayers(
-                base.xCoord,
-                base.yCoord,
-                base.zCoord,
-                setTo);
+        MessageToggleAttackPlayers message = new MessageToggleAttackPlayers(setTo);
 
         NetworkingHandler.INSTANCE.sendToServer(message);
     }
 
     private void sendChangeToServerAddTrusted() {
-        MessageAddTrustedPlayer message = new MessageAddTrustedPlayer(
-                base.xCoord,
-                base.yCoord,
-                base.zCoord,
-                textFieldAddTrustedPlayer.getText());
+        MessageAddTrustedPlayer message = new MessageAddTrustedPlayer(textFieldAddTrustedPlayer.getText());
 
         NetworkingHandler.INSTANCE.sendToServer(message);
     }
 
     private void sendChangeToServerRemoveTrusted() {
         MessageRemoveTrustedPlayer message = new MessageRemoveTrustedPlayer(
-                base.xCoord,
-                base.yCoord,
-                base.zCoord,
                 base.getTrustedPlayers().get(base.trustedPlayerIndex).getName());
 
         NetworkingHandler.INSTANCE.sendToServer(message);
     }
 
     private void sendChangeToServerModifyPermissions(String player, String perm, boolean canDo) {
-        MessageModifyPermissions message = new MessageModifyPermissions(
-                base.xCoord,
-                base.yCoord,
-                base.zCoord,
-                player,
-                perm,
-                canDo);
+        MessageModifyPermissions message = new MessageModifyPermissions(player, perm, canDo);
 
         NetworkingHandler.INSTANCE.sendToServer(message);
     }
