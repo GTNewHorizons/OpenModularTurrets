@@ -14,11 +14,11 @@ import codechicken.nei.VisiblityData;
 import codechicken.nei.api.INEIGuiHandler;
 import codechicken.nei.api.TaggedInventoryArea;
 import cpw.mods.fml.common.Optional;
-import openmodularturrets.ModularTurrets;
 import openmodularturrets.handler.NetworkingHandler;
 import openmodularturrets.network.messages.MessageAdjustYAxisDetect;
 import openmodularturrets.network.messages.MessageDropBase;
 import openmodularturrets.network.messages.MessageDropTurrets;
+import openmodularturrets.network.messages.MessageOpenConfig;
 import openmodularturrets.network.messages.MessageSetBaseTargetingType;
 import openmodularturrets.tileentity.turretbase.TrustedPlayer;
 import openmodularturrets.tileentity.turretbase.TurretBase;
@@ -103,7 +103,7 @@ class TurretBaseAbstractGui extends GuiContainer implements INEIGuiHandler {
         }
 
         if (guibutton.id == 5) {
-            player.openGui(ModularTurrets.instance, 6, player.worldObj, base.xCoord, base.yCoord, base.zCoord);
+            sendOpenConfigToServer();
         }
 
         if (guibutton.id == 6) {
@@ -121,27 +121,28 @@ class TurretBaseAbstractGui extends GuiContainer implements INEIGuiHandler {
     protected void drawGuiContainerBackgroundLayer(float partialTicks, int mouseX, int mouseY) {}
 
     private void sendChangeToServer() {
-        MessageAdjustYAxisDetect message = new MessageAdjustYAxisDetect(
-                base.xCoord,
-                base.yCoord,
-                base.zCoord,
-                base.getyAxisDetect());
+        MessageAdjustYAxisDetect message = new MessageAdjustYAxisDetect(base.getyAxisDetect());
 
         NetworkingHandler.INSTANCE.sendToServer(message);
     }
 
     private void sendDropTurretsToServer() {
-        MessageDropTurrets message = new MessageDropTurrets(base.xCoord, base.yCoord, base.zCoord);
+        MessageDropTurrets message = new MessageDropTurrets();
         NetworkingHandler.INSTANCE.sendToServer(message);
     }
 
     private void sendDropBaseToServer() {
-        MessageDropBase message = new MessageDropBase(base.xCoord, base.yCoord, base.zCoord);
+        MessageDropBase message = new MessageDropBase();
+        NetworkingHandler.INSTANCE.sendToServer(message);
+    }
+
+    private void sendOpenConfigToServer() {
+        MessageOpenConfig message = new MessageOpenConfig();
         NetworkingHandler.INSTANCE.sendToServer(message);
     }
 
     private void sendSetBaseTargetingToServer() {
-        MessageSetBaseTargetingType message = new MessageSetBaseTargetingType(base.xCoord, base.yCoord, base.zCoord);
+        MessageSetBaseTargetingType message = new MessageSetBaseTargetingType();
         NetworkingHandler.INSTANCE.sendToServer(message);
     }
 

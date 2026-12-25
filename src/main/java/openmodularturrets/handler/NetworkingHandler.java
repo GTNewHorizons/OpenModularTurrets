@@ -8,9 +8,9 @@ import openmodularturrets.network.messages.MessageAdjustYAxisDetect;
 import openmodularturrets.network.messages.MessageDropBase;
 import openmodularturrets.network.messages.MessageDropTurrets;
 import openmodularturrets.network.messages.MessageModifyPermissions;
+import openmodularturrets.network.messages.MessageOpenConfig;
 import openmodularturrets.network.messages.MessageRemoveTrustedPlayer;
 import openmodularturrets.network.messages.MessageSetBaseTargetingType;
-import openmodularturrets.network.messages.MessageSetTurretOwner;
 import openmodularturrets.network.messages.MessageToggleAttackMobs;
 import openmodularturrets.network.messages.MessageToggleAttackNeutralMobs;
 import openmodularturrets.network.messages.MessageToggleAttackPlayers;
@@ -54,12 +54,6 @@ public class NetworkingHandler {
                 Side.SERVER);
 
         INSTANCE.registerMessage(
-                MessageSetTurretOwner.MessageHandlerSetTurretOwner.class,
-                MessageSetTurretOwner.class,
-                5,
-                Side.SERVER);
-
-        INSTANCE.registerMessage(
                 MessageAdjustYAxisDetect.MessageHandlerAdjustYAxisDetect.class,
                 MessageAdjustYAxisDetect.class,
                 7,
@@ -90,5 +84,11 @@ public class NetworkingHandler {
                 MessageTurretBase.class,
                 12,
                 Side.CLIENT);
+
+        INSTANCE.registerMessage(
+                MessageOpenConfig.MessageHandlerOpenConfig.class,
+                MessageOpenConfig.class,
+                13,
+                Side.SERVER);
     }
 }

@@ -15,7 +15,6 @@ import net.minecraft.util.StatCollector;
 
 import org.lwjgl.opengl.GL11;
 
-import openmodularturrets.ModularTurrets;
 import openmodularturrets.client.gui.containers.ConfigContainer;
 import openmodularturrets.handler.NetworkingHandler;
 import openmodularturrets.network.messages.MessageAddTrustedPlayer;
@@ -38,7 +37,7 @@ public class ConfigureGui extends GuiContainer {
     private int waitForServerTrustedPlayers = -1;
 
     public ConfigureGui(InventoryPlayer inventoryPlayer, TurretBase tileEntity) {
-        super(new ConfigContainer(tileEntity));
+        super(new ConfigContainer(tileEntity, inventoryPlayer.player));
         this.base = tileEntity;
         player = inventoryPlayer.player;
     }
@@ -106,8 +105,9 @@ public class ConfigureGui extends GuiContainer {
     }
 
     public void mouseClicked(int i, int j, int k) {
-        super.mouseClicked(i, j, k);
+        // Before the buttons, some of them make a new text field that has to keep its focus
         textFieldAddTrustedPlayer.mouseClicked(i - guiLeft, j - guiTop, k);
+        super.mouseClicked(i, j, k);
     }
 
     @Override
@@ -191,7 +191,7 @@ public class ConfigureGui extends GuiContainer {
                     base.removeTrustedPlayer(base.getTrustedPlayers().get(base.trustedPlayerIndex).getName());
                     textFieldAddTrustedPlayer.setText("");
                     this.base.trustedPlayerIndex = 0;
-                    player.openGui(ModularTurrets.instance, 6, player.worldObj, base.xCoord, base.yCoord, base.zCoord);
+                    initGui();
                 } else if (base.getTrustedPlayer(player.getUniqueID()) != null
                         && base.getTrustedPlayer(player.getUniqueID()).admin) {
                             if (this.base.getTrustedPlayers().get(base.trustedPlayerIndex) != null
@@ -201,19 +201,11 @@ public class ConfigureGui extends GuiContainer {
                                         base.getTrustedPlayers().get(base.trustedPlayerIndex).getName());
                                 textFieldAddTrustedPlayer.setText("");
                                 this.base.trustedPlayerIndex = 0;
-                                if (this.base.getTrustedPlayers().get(base.trustedPlayerIndex).uuid
-                                        .equals(player.getUniqueID())
-                                        && !player.getUniqueID().toString().equals(base.getOwner())) {
-                                    mc.displayGuiScreen(null);
+                                if (base.getTrustedPlayer(player.getUniqueID()) == null) {
+                                    player.closeScreen();
                                     return;
                                 }
-                                player.openGui(
-                                        ModularTurrets.instance,
-                                        6,
-                                        player.worldObj,
-                                        base.xCoord,
-                                        base.yCoord,
-                                        base.zCoord);
+                                initGui();
                             }
                         } else {
                             player.addChatMessage(
@@ -225,14 +217,14 @@ public class ConfigureGui extends GuiContainer {
         if (guibutton.id == 6) { // decrease index of trusted player list
             if ((this.base.trustedPlayerIndex - 1 >= 0)) {
                 this.base.trustedPlayerIndex--;
-                player.openGui(ModularTurrets.instance, 6, player.worldObj, base.xCoord, base.yCoord, base.zCoord);
+                initGui();
             }
         }
 
         if (guibutton.id == 7) { // increase index of trusted player list
             if (!((this.base.trustedPlayerIndex + 1) > (base.getTrustedPlayers().size() - 1))) {
                 this.base.trustedPlayerIndex++;
-                player.openGui(ModularTurrets.instance, 6, player.worldObj, base.xCoord, base.yCoord, base.zCoord);
+                initGui();
             }
         }
 
@@ -424,57 +416,36 @@ public class ConfigureGui extends GuiContainer {
     }
 
     private void sendChangeToServerMobs(boolean setTo) {
-        MessageToggleAttackMobs message = new MessageToggleAttackMobs(base.xCoord, base.yCoord, base.zCoord, setTo);
+        MessageToggleAttackMobs message = new MessageToggleAttackMobs(setTo);
         NetworkingHandler.INSTANCE.sendToServer(message);
     }
 
     private void sendChangeToServerNeutrals(boolean setTo) {
-        MessageToggleAttackNeutralMobs message = new MessageToggleAttackNeutralMobs(
-                base.xCoord,
-                base.yCoord,
-                base.zCoord,
-                setTo);
+        MessageToggleAttackNeutralMobs message = new MessageToggleAttackNeutralMobs(setTo);
         NetworkingHandler.INSTANCE.sendToServer(message);
     }
 
     private void sendChangeToServerPlayers(boolean setTo) {
-        MessageToggleAttackPlayers message = new MessageToggleAttackPlayers(
-                base.xCoord,
-                base.yCoord,
-                base.zCoord,
-                setTo);
+        MessageToggleAttackPlayers message = new MessageToggleAttackPlayers(setTo);
 
         NetworkingHandler.INSTANCE.sendToServer(message);
     }
 
     private void sendChangeToServerAddTrusted() {
-        MessageAddTrustedPlayer message = new MessageAddTrustedPlayer(
-                base.xCoord,
-                base.yCoord,
-                base.zCoord,
-                textFieldAddTrustedPlayer.getText());
+        MessageAddTrustedPlayer message = new MessageAddTrustedPlayer(textFieldAddTrustedPlayer.getText());
 
         NetworkingHandler.INSTANCE.sendToServer(message);
     }
 
     private void sendChangeToServerRemoveTrusted() {
         MessageRemoveTrustedPlayer message = new MessageRemoveTrustedPlayer(
-                base.xCoord,
-                base.yCoord,
-                base.zCoord,
                 base.getTrustedPlayers().get(base.trustedPlayerIndex).getName());
 
         NetworkingHandler.INSTANCE.sendToServer(message);
     }
 
     private void sendChangeToServerModifyPermissions(String player, String perm, boolean canDo) {
-        MessageModifyPermissions message = new MessageModifyPermissions(
-                base.xCoord,
-                base.yCoord,
-                base.zCoord,
-                player,
-                perm,
-                canDo);
+        MessageModifyPermissions message = new MessageModifyPermissions(player, perm, canDo);
 
         NetworkingHandler.INSTANCE.sendToServer(message);
     }

@@ -1,33 +1,21 @@
 package openmodularturrets.client.gui.containers;
 
 import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.entity.player.EntityPlayerMP;
-import net.minecraft.inventory.Container;
 
-import openmodularturrets.handler.NetworkingHandler;
-import openmodularturrets.network.messages.MessageTurretBase;
 import openmodularturrets.tileentity.turretbase.TurretBase;
 
-public class ConfigContainer extends Container {
+public class ConfigContainer extends TurretBaseContainer {
 
-    private final TurretBase tileEntity;
+    /** The base was opened from further away, which another mod like RemoteIO allows. */
+    private final boolean remote;
 
-    public ConfigContainer(TurretBase te) {
+    public ConfigContainer(TurretBase te, EntityPlayer player) {
         this.tileEntity = te;
+        this.remote = !te.isUseableByPlayer(player);
     }
 
     @Override
     public boolean canInteractWith(EntityPlayer player) {
-        return tileEntity.isUseableByPlayer(player);
-    }
-
-    @Override
-    public void detectAndSendChanges() {
-        super.detectAndSendChanges();
-        for (Object crafter : crafters) {
-            if (crafter instanceof EntityPlayerMP) {
-                NetworkingHandler.INSTANCE.sendTo(new MessageTurretBase(this.tileEntity), (EntityPlayerMP) crafter);
-            }
-        }
+        return remote ? tileEntity.isInWorldOf(player) : super.canInteractWith(player);
     }
 }
