@@ -17,9 +17,13 @@ import openmodularturrets.tileentity.turretbase.TurretBase;
 /**
  * Created by Keridos on 09/12/2015. This Class
  */
-class TurretBaseContainer extends Container {
+public class TurretBaseContainer extends Container {
 
     TurretBase tileEntity;
+
+    public TurretBase getBase() {
+        return tileEntity;
+    }
 
     @Override
     public boolean canInteractWith(EntityPlayer player) {

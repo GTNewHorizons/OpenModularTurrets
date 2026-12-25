@@ -1,8 +1,8 @@
 package openmodularturrets.network.messages;
 
 import net.minecraft.entity.player.EntityPlayerMP;
-import net.minecraft.tileentity.TileEntity;
 import net.minecraft.world.World;
+import net.minecraftforge.common.util.ForgeDirection;
 
 import cpw.mods.fml.common.network.simpleimpl.IMessage;
 import cpw.mods.fml.common.network.simpleimpl.IMessageHandler;
@@ -14,45 +14,23 @@ import openmodularturrets.util.PlayerUtil;
 
 public class MessageDropTurrets implements IMessage {
 
-    private int x, y, z;
-
-    public MessageDropTurrets() {}
-
     public static class MessageHandlerDropTurrets implements IMessageHandler<MessageDropTurrets, IMessage> {
 
         @Override
         public IMessage onMessage(MessageDropTurrets message, MessageContext ctx) {
-            World world = ctx.getServerHandler().playerEntity.getEntityWorld();
             EntityPlayerMP player = ctx.getServerHandler().playerEntity;
-            TileEntity entity = world.getTileEntity(message.getX(), message.getY(), message.getZ());
-            TurretBase machine = null;
-            if (entity instanceof TurretBase) {
-                machine = (TurretBase) entity;
-            }
-            if (machine != null && PlayerUtil.isPlayerAdmin(player, machine)) {
+            World world = player.worldObj;
+            TurretBase machine = PlayerUtil.getEditableBase(player);
 
-                if (world.getTileEntity(message.getX() + 1, message.getY(), message.getZ()) instanceof TurretHead) {
-                    world.func_147480_a(message.getX() + 1, message.getY(), message.getZ(), true);
-                }
+            if (machine != null) {
+                for (ForgeDirection side : ForgeDirection.VALID_DIRECTIONS) {
+                    int x = machine.xCoord + side.offsetX;
+                    int y = machine.yCoord + side.offsetY;
+                    int z = machine.zCoord + side.offsetZ;
 
-                if (world.getTileEntity(message.getX() - 1, message.getY(), message.getZ()) instanceof TurretHead) {
-                    world.func_147480_a(message.getX() - 1, message.getY(), message.getZ(), true);
-                }
-
-                if (world.getTileEntity(message.getX(), message.getY() + 1, message.getZ()) instanceof TurretHead) {
-                    world.func_147480_a(message.getX(), message.getY() + 1, message.getZ(), true);
-                }
-
-                if (world.getTileEntity(message.getX(), message.getY() - 1, message.getZ()) instanceof TurretHead) {
-                    world.func_147480_a(message.getX(), message.getY() - 1, message.getZ(), true);
-                }
-
-                if (world.getTileEntity(message.getX(), message.getY(), message.getZ() + 1) instanceof TurretHead) {
-                    world.func_147480_a(message.getX(), message.getY(), message.getZ() + 1, true);
-                }
-
-                if (world.getTileEntity(message.getX(), message.getY(), message.getZ() - 1) instanceof TurretHead) {
-                    world.func_147480_a(message.getX(), message.getY(), message.getZ() - 1, true);
+                    if (world.getTileEntity(x, y, z) instanceof TurretHead) {
+                        PlayerUtil.breakBlock(player, x, y, z);
+                    }
                 }
             }
 
@@ -60,35 +38,9 @@ public class MessageDropTurrets implements IMessage {
         }
     }
 
-    public MessageDropTurrets(int x, int y, int z) {
-        this.x = x;
-        this.y = y;
-        this.z = z;
-    }
+    @Override
+    public void fromBytes(ByteBuf buf) {}
 
     @Override
-    public void fromBytes(ByteBuf buf) {
-        this.x = buf.readInt();
-        this.y = buf.readInt();
-        this.z = buf.readInt();
-    }
-
-    @Override
-    public void toBytes(ByteBuf buf) {
-        buf.writeInt(this.x);
-        buf.writeInt(this.y);
-        buf.writeInt(this.z);
-    }
-
-    private int getX() {
-        return x;
-    }
-
-    private int getY() {
-        return y;
-    }
-
-    private int getZ() {
-        return z;
-    }
+    public void toBytes(ByteBuf buf) {}
 }

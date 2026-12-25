@@ -10,7 +10,6 @@ import openmodularturrets.network.messages.MessageDropTurrets;
 import openmodularturrets.network.messages.MessageModifyPermissions;
 import openmodularturrets.network.messages.MessageRemoveTrustedPlayer;
 import openmodularturrets.network.messages.MessageSetBaseTargetingType;
-import openmodularturrets.network.messages.MessageSetTurretOwner;
 import openmodularturrets.network.messages.MessageToggleAttackMobs;
 import openmodularturrets.network.messages.MessageToggleAttackNeutralMobs;
 import openmodularturrets.network.messages.MessageToggleAttackPlayers;
@@ -51,12 +50,6 @@ public class NetworkingHandler {
                 MessageToggleAttackPlayers.MessageHandlerToggleAttackPlayers.class,
                 MessageToggleAttackPlayers.class,
                 4,
-                Side.SERVER);
-
-        INSTANCE.registerMessage(
-                MessageSetTurretOwner.MessageHandlerSetTurretOwner.class,
-                MessageSetTurretOwner.class,
-                5,
                 Side.SERVER);
 
         INSTANCE.registerMessage(

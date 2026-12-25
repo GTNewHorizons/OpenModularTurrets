@@ -121,27 +121,23 @@ class TurretBaseAbstractGui extends GuiContainer implements INEIGuiHandler {
     protected void drawGuiContainerBackgroundLayer(float partialTicks, int mouseX, int mouseY) {}
 
     private void sendChangeToServer() {
-        MessageAdjustYAxisDetect message = new MessageAdjustYAxisDetect(
-                base.xCoord,
-                base.yCoord,
-                base.zCoord,
-                base.getyAxisDetect());
+        MessageAdjustYAxisDetect message = new MessageAdjustYAxisDetect(base.getyAxisDetect());
 
         NetworkingHandler.INSTANCE.sendToServer(message);
     }
 
     private void sendDropTurretsToServer() {
-        MessageDropTurrets message = new MessageDropTurrets(base.xCoord, base.yCoord, base.zCoord);
+        MessageDropTurrets message = new MessageDropTurrets();
         NetworkingHandler.INSTANCE.sendToServer(message);
     }
 
     private void sendDropBaseToServer() {
-        MessageDropBase message = new MessageDropBase(base.xCoord, base.yCoord, base.zCoord);
+        MessageDropBase message = new MessageDropBase();
         NetworkingHandler.INSTANCE.sendToServer(message);
     }
 
     private void sendSetBaseTargetingToServer() {
-        MessageSetBaseTargetingType message = new MessageSetBaseTargetingType(base.xCoord, base.yCoord, base.zCoord);
+        MessageSetBaseTargetingType message = new MessageSetBaseTargetingType();
         NetworkingHandler.INSTANCE.sendToServer(message);
     }
 

@@ -8,8 +8,13 @@ import java.util.Map;
 import java.util.UUID;
 
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.world.World;
+import net.minecraftforge.common.ForgeHooks;
+import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.UsernameCache;
+import net.minecraftforge.event.world.BlockEvent;
 
+import openmodularturrets.client.gui.containers.TurretBaseContainer;
 import openmodularturrets.handler.ConfigHandler;
 import openmodularturrets.tileentity.turretbase.TrustedPlayer;
 import openmodularturrets.tileentity.turretbase.TurretBase;
@@ -78,6 +83,37 @@ public class PlayerUtil {
             }
         }
         return false;
+    }
+
+    /** The turret base the player has open, or null if they can't edit it. */
+    public static TurretBase getEditableBase(EntityPlayer player) {
+        if (!(player.openContainer instanceof TurretBaseContainer container)
+                || !ForgeHooks.canInteractWith(player, container)) {
+            return null;
+        }
+
+        TurretBase base = container.getBase();
+        return base.getWorldObj() == player.worldObj && isPlayerAdmin(player, base) ? base : null;
+    }
+
+    /** Breaks a block and drops it, if the player can break blocks there. */
+    public static void breakBlock(EntityPlayer player, int x, int y, int z) {
+        World world = player.worldObj;
+        if (!world.canMineBlock(player, x, y, z)) {
+            return;
+        }
+
+        BlockEvent.BreakEvent event = new BlockEvent.BreakEvent(
+                x,
+                y,
+                z,
+                world,
+                world.getBlock(x, y, z),
+                world.getBlockMetadata(x, y, z),
+                player);
+        if (!MinecraftForge.EVENT_BUS.post(event)) {
+            world.func_147480_a(x, y, z, true);
+        }
     }
 
     public static boolean isPlayerAdmin(EntityPlayer player, TurretBase machine) {
