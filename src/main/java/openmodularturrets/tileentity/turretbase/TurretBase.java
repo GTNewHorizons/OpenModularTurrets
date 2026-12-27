@@ -450,8 +450,12 @@ public abstract class TurretBase extends TileEntityContainer implements IEnergyH
 
     @Override
     public boolean isUseableByPlayer(EntityPlayer player) {
-        return worldObj.getTileEntity(xCoord, yCoord, zCoord) == this
-                && player.getDistanceSq(xCoord + 0.5, yCoord + 0.5, zCoord + 0.5) < 64;
+        return isInWorldOf(player) && player.getDistanceSq(xCoord + 0.5, yCoord + 0.5, zCoord + 0.5) < 64;
+    }
+
+    /** If this base still stands in the world the player is in. */
+    public boolean isInWorldOf(EntityPlayer player) {
+        return player.worldObj == worldObj && worldObj.getTileEntity(xCoord, yCoord, zCoord) == this;
     }
 
     @Optional.Method(modid = "Thaumcraft")
